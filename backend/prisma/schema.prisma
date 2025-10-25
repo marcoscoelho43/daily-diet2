@@ -1,0 +1,37 @@
+// backend/prisma/schema.prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Usuario {
+  id        Int        @id @default(autoincrement())
+  nome      String
+  email     String     @unique
+  senha     String
+  criadoEm  DateTime   @default(now())
+  atualizadoEm DateTime @updatedAt
+
+  refeicoes Refeicao[]
+}
+
+model Refeicao {
+  id            Int       @id @default(autoincrement())
+  nome          String
+  descricao     String
+  dataHora      DateTime
+  dentroDaDieta Boolean   @default(false)
+  // >>> estes dois campos precisam existir no schema
+  criadoEm      DateTime  @default(now())
+  atualizadoEm  DateTime  @updatedAt
+
+  usuarioId     Int
+  usuario       Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId])
+} 
+
